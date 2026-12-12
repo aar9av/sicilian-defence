@@ -86,7 +86,7 @@ class _BoardState extends State<Board> {
   int chkX = -1, chkY = -1;
   String aiStatusText = 'Ready';
   String _activeGeminiModel = _preferredGeminiModels.first;
-  final Gemini gemini = Gemini.instance;
+  Gemini get gemini => Gemini.instance;
 
   @override
   void initState() {
@@ -1059,6 +1059,68 @@ class _BoardState extends State<Board> {
     );
   }
 
+  Future<void> _showApiKeyDialog() async {
+    final controller = TextEditingController();
+    final String? enteredKey = await showDialog<String>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          backgroundColor: const Color(0xFF1E293B),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: const BorderSide(color: Color(0xFF334155)),
+          ),
+          title: const Text(
+            'Enter Gemini API Key',
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          ),
+          content: TextField(
+            controller: controller,
+            obscureText: true,
+            style: const TextStyle(color: Colors.white),
+            decoration: InputDecoration(
+              hintText: 'Paste your Gemini API key',
+              hintStyle: const TextStyle(color: Color(0xFF64748B)),
+              filled: true,
+              fillColor: const Color(0xFF0F172A),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: Color(0xFF334155)),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text(
+                'Cancel',
+                style: TextStyle(color: Color(0xFF94A3B8)),
+              ),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFF59E0B),
+                foregroundColor: const Color(0xFF0F172A),
+              ),
+              onPressed: () =>
+                  Navigator.pop(dialogContext, controller.text.trim()),
+              child: const Text(
+                'Save & Retry',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+    controller.dispose();
+
+    if (enteredKey != null && enteredKey.isNotEmpty && mounted) {
+      Gemini.reInitialize(apiKey: enteredKey);
+      await trainAI();
+    }
+  }
+
   Widget _buildErrorView() {
     return Center(
       child: Padding(
@@ -1089,8 +1151,10 @@ class _BoardState extends State<Board> {
                 ),
               ),
               const SizedBox(height: 20),
-              Row(
-                mainAxisSize: MainAxisSize.min,
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                alignment: WrapAlignment.center,
                 children: [
                   TextButton(
                     onPressed: () => Navigator.pop(context),
@@ -1099,7 +1163,15 @@ class _BoardState extends State<Board> {
                       style: TextStyle(color: Color(0xFF94A3B8)),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      side: const BorderSide(color: Color(0xFF475569)),
+                    ),
+                    onPressed: _showApiKeyDialog,
+                    icon: const Icon(Icons.key_rounded, size: 18),
+                    label: const Text('API Key'),
+                  ),
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFFF59E0B),
