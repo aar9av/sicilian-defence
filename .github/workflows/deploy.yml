@@ -33,7 +33,9 @@ jobs:
         run: flutter pub get
 
       - name: Build Flutter Web
-        run: flutter build web --release --base-href "/sicilian-defence/" --dart-define=GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}
+        env:
+          KEY_FROM_GITHUB: ${{ secrets.GEMINI_API_KEY || secrets.api_key || vars.GEMINI_API_KEY || vars.api_key }}
+        run: flutter build web --release --base-href "/sicilian-defence/" --dart-define=GEMINI_API_KEY="$KEY_FROM_GITHUB"
 
       - name: Deploy to gh-pages
         uses: peaceiris/actions-gh-pages@v4
