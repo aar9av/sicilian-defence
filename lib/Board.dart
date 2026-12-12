@@ -610,6 +610,16 @@ class _BoardState extends State<Board> {
   }
 
   Future<void> trainAI() async {
+    if (!LoadBoard.hasGeminiApiKey) {
+      setState(() {
+        isLoading = false;
+        aiInitError =
+            'No Gemini API key configured.\nTap "API Key" to enter your key and play vs AI.';
+        aiStatusText = 'API Key Needed';
+      });
+      return;
+    }
+
     setState(() {
       isLoading = true;
       aiInitError = null;
@@ -1116,6 +1126,7 @@ class _BoardState extends State<Board> {
     controller.dispose();
 
     if (enteredKey != null && enteredKey.isNotEmpty && mounted) {
+      LoadBoard.hasGeminiApiKey = true;
       Gemini.reInitialize(apiKey: enteredKey);
       await trainAI();
     }

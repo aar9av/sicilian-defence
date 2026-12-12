@@ -27,6 +27,7 @@ class LoadBoard {
 
   static int halfMoveClock = 0;
   static int fullMoveNumber = 1;
+  static bool hasGeminiApiKey = false;
 
   static const Color lightSquareColor = Color(0xFFE6ECF0);
   static const Color darkSquareColor = Color(0xFF546E7A);

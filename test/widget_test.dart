@@ -155,5 +155,26 @@ void main() {
 
       expect(find.text("White's Turn"), findsOneWidget);
     });
+
+    test('resolveGeminiApiKey returns empty safely when dotenv is uninitialized',
+        () {
+      expect(resolveGeminiApiKey(), '');
+    });
+
+    testWidgets('AI mode prompts for API key cleanly when none is configured',
+        (WidgetTester tester) async {
+      await tester.binding.setSurfaceSize(const Size(430, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      LoadBoard.hasGeminiApiKey = false;
+
+      await tester.pumpWidget(const SicillianDefence());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Play with AI'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('API Key'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
+    });
   });
 }

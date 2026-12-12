@@ -3,26 +3,40 @@ import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_gemini/flutter_gemini.dart';
 import 'Board.dart';
+import 'LoadBoard.dart';
 
 const String _envDefineApiKey = String.fromEnvironment('GEMINI_API_KEY');
+
+String resolveGeminiApiKey() {
+  if (_envDefineApiKey.isNotEmpty) {
+    return _envDefineApiKey.trim();
+  }
+  if (dotenv.isInitialized) {
+    return (dotenv.env['api_key'] ?? dotenv.env['GEMINI_API_KEY'] ?? '').trim();
+  }
+  return '';
+}
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
-    await dotenv.load(fileName: '.env');
+    await dotenv.load(fileName: '.env', isOptional: true);
   } catch (_) {
-    // Fallback to --dart-define if .env is unavailable.
+    // Ignore empty or missing .env in web/CI builds.
   }
 
-  final String apiKey = _envDefineApiKey.isNotEmpty
-      ? _envDefineApiKey
-      : (dotenv.env['api_key'] ?? dotenv.env['GEMINI_API_KEY'] ?? '').trim();
-
+  final String apiKey = resolveGeminiApiKey();
+  LoadBoard.hasGeminiApiKey = apiKey.isNotEmpty;
   Gemini.init(apiKey: apiKey);
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-  ]);
+
+  try {
+    await SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
+  } catch (_) {
+    // Orientation lock is unsupported on some platforms.
+  }
   runApp(const SicillianDefence());
 }
 
